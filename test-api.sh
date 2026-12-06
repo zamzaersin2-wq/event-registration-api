@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the whole Lab 7 scenario against a running app and prints PASS/FAIL.
+# Runs the whole Lab 8 scenario against a running app and prints PASS/FAIL.
 # Usage: start the app (./gradlew bootRun), then in another terminal:  bash test-api.sh
 BASE="${1:-http://localhost:8080}/api/events"
 J='Content-Type: application/json'
@@ -14,7 +14,6 @@ check() { # name expected actual
 if [ "$(code "$BASE")" = "000" ]; then echo "App is not running on $BASE. Start it with ./gradlew bootRun"; exit 1; fi
 
 check "GET all"                       200 "$(code "$BASE")"
-check "GET /1"                        200 "$(code "$BASE/1")"
 check "GET /999 (missing)"            404 "$(code "$BASE/999")"
 check "GET ?title=quiz"               200 "$(code "$BASE?title=quiz")"
 echo "      quiz search:   $(curl -s "$BASE?title=quiz")"

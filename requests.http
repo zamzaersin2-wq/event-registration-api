@@ -1,7 +1,7 @@
 ### 1. All events
 GET http://localhost:8080/api/events
 
-### 2. Event by ID
+### 2. Event by ID (use an ID that exists in your database)
 GET http://localhost:8080/api/events/1
 
 ### 3. Missing ID -> 404

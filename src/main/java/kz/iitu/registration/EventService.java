@@ -2,66 +2,50 @@ package kz.iitu.registration;
 
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class EventService {
 
-    private final List<EventInfo> events = new ArrayList<>();
+    private final EventRepository eventRepository;
 
-    // Separate increasing counter: IDs of deleted events are never reused
-    private int nextId = 4;
-
-    public EventService() {
-        events.add(new EventInfo(1, "Web Design Workshop", "Room 101"));
-        events.add(new EventInfo(2, "JavaScript Quiz", "Room 202"));
-        events.add(new EventInfo(3, "IT Career Talk", "Main Hall"));
+    // Constructor injection
+    public EventService(EventRepository eventRepository) {
+        this.eventRepository = eventRepository;
     }
 
     /** Returns all events, optionally filtered by title and/or location (case-insensitive "contains"). */
     public List<EventInfo> findAll(String title, String location) {
-        List<EventInfo> result = new ArrayList<>();
-        for (EventInfo event : events) {
-            boolean titleOk = title == null || title.isBlank()
-                    || event.getTitle().toLowerCase().contains(title.trim().toLowerCase());
-            boolean locationOk = location == null || location.isBlank()
-                    || event.getLocation().toLowerCase().contains(location.trim().toLowerCase());
-            if (titleOk && locationOk) {
-                result.add(event);
-            }
-        }
-        return result;
+        String titlePart = title == null ? "" : title.trim();
+        String locationPart = location == null ? "" : location.trim();
+        return eventRepository.findByTitleContainingIgnoreCaseAndLocationContainingIgnoreCase(titlePart, locationPart);
     }
 
-    public Optional<EventInfo> findById(int id) {
-        for (EventInfo event : events) {
-            if (event.getId() == id) {
-                return Optional.of(event);
-            }
-        }
-        return Optional.empty();
+    public Optional<EventInfo> findById(Long id) {
+        return eventRepository.findById(id);
     }
 
     public EventInfo create(String title, String location) {
-        EventInfo event = new EventInfo(nextId++, title.trim(), location.trim());
-        events.add(event);
-        return event;
+        // New object has id = null, so the database generates the ID
+        return eventRepository.save(new EventInfo(title.trim(), location.trim()));
     }
 
     /** Replaces title and location, keeps the ID. Empty Optional if the ID does not exist. */
-    public Optional<EventInfo> update(int id, String title, String location) {
-        Optional<EventInfo> existing = findById(id);
-        existing.ifPresent(event -> {
+    public Optional<EventInfo> update(Long id, String title, String location) {
+        return eventRepository.findById(id).map(event -> {
             event.setTitle(title.trim());
             event.setLocation(location.trim());
+            return eventRepository.save(event);
         });
-        return existing;
     }
 
     /** Returns true if an event was deleted, false if the ID does not exist. */
-    public boolean delete(int id) {
-        return events.removeIf(event -> event.getId() == id);
+    public boolean delete(Long id) {
+        if (!eventRepository.existsById(id)) {
+            return false;
+        }
+        eventRepository.deleteById(id);
+        return true;
     }
 }

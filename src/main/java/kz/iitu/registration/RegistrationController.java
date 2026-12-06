@@ -34,7 +34,7 @@ public class RegistrationController {
 
     // GET /api/events/{id}
     @GetMapping("/{id}")
-    public ResponseEntity<EventInfo> getEventById(@PathVariable int id) {
+    public ResponseEntity<EventInfo> getEventById(@PathVariable Long id) {
         return eventService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -52,7 +52,7 @@ public class RegistrationController {
 
     // PUT /api/events/{id}
     @PutMapping("/{id}")
-    public ResponseEntity<EventInfo> updateEvent(@PathVariable int id,
+    public ResponseEntity<EventInfo> updateEvent(@PathVariable Long id,
                                                  @RequestBody EventRequest request) {
         if (isInvalid(request)) {
             return ResponseEntity.badRequest().build();
@@ -64,7 +64,7 @@ public class RegistrationController {
 
     // DELETE /api/events/{id}
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEvent(@PathVariable int id) {
+    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         if (eventService.delete(id)) {
             return ResponseEntity.noContent().build();
         }
